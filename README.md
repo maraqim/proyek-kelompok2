@@ -75,6 +75,13 @@ docker compose down
 
 `docker compose down` tidak menghapus data volume. Hindari `docker compose down -v` kecuali memang ingin menghapus seluruh data database.
 
+## Tampilan (Frontend)
+
+Tampilan memakai tema **Biru Modern** dengan CSS di `app/public/css/style.css`
+(variabel warna di `:root`). Halaman: Beranda, Anggota, Buku, Peminjaman,
+Pengembalian, dan Status. Tampilan sudah responsif untuk layar ponsel, dan
+nama class/id dipertahankan agar tetap kompatibel dengan HTML dan `app.js`.
+
 ## Catatan
 
 - Belum tersedia fitur login/otorisasi petugas.
