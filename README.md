@@ -114,6 +114,13 @@ Relasi: satu anggota punya banyak peminjaman, satu peminjaman punya banyak
 detail, satu buku bisa muncul di banyak detail (pada waktu berbeda).
 ERD lengkap ada di `docs/ERD.png`.
 
+## Tampilan (Frontend)
+
+Tampilan memakai tema **Biru Modern** dengan CSS di `app/public/css/style.css`
+(variabel warna di `:root`). Halaman: Beranda, Anggota, Buku, Peminjaman,
+Pengembalian, dan Status. Tampilan sudah responsif untuk layar ponsel, dan
+nama class/id dipertahankan agar tetap kompatibel dengan HTML dan `app.js`.
+
 ## Batasan yang Diketahui
 
 - [contoh: belum ada fitur login]
