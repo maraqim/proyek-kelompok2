@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS buku (
     kode_isbn VARCHAR(20) NOT NULL UNIQUE,
     judul VARCHAR(150) NOT NULL,
     penulis VARCHAR(100) NOT NULL,
-    status_ketersediaan ENUM('tersedia', 'dipinjam') NOT NULL DEFAULT 'tersedia'
+    status_ketersediaan ENUM('tersedia', 'dipinjam', 'rusak', 'hilang') NOT NULL DEFAULT 'tersedia'
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS peminjaman (
