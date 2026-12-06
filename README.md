@@ -6,8 +6,8 @@
 
 |            Nama         |     NIM    |         Peran         |
 |-------------------------|------------|-----------------------|
-| Hafiz Abimanyu          | 2510501082 | Pengembang Backend    |
-| Djulian Grosso Nurhalan | 251051083  | Pengembang Tampilan   |
+| Hafiz Abimanyu          | 2510501082 | Pengembang Tampilan   |
+| Djulian Grosso Nurhalan | 2510501083 | Pengembang Backend    |
 | Muhammad Luthfi Zuhayr  | 2510501073 | Perancang Data        |
 | Ammar Mustaqim          | 2510501076 | Engineer Docker       |
 | Robertus Evan Rayapalma | 2510501077 | Dokumentasi & Penguji |
@@ -119,13 +119,13 @@ ERD lengkap ada di `docs/ERD.png`.
 - [contoh: belum ada fitur login]
 - [contoh: data seed hanya untuk uji coba]
 - [isi sesuai kondisi akhir proyek]
-
+Hafiz Abimanyu 
 ## Pembagian Kontribusi
 
 |        Anggota          |                          Kontribusi                                |
 |-------------------------|--------------------------------------------------------------------|
-| Hafiz Abimanyu          | Logika CRUD, validasi, proses pinjam/kembali                       |
-| Djulian Grosso Nurhalan | Halaman, form, pesan sukses/gagal, tampilan data kosong            | 
+| Djulian Grosso Nurhalan | Logika CRUD, validasi, proses pinjam/kembali                       |
+| Hafiz Abimanyu          | Halaman, form, pesan sukses/gagal, tampilan data kosong            | 
 | Muhammad Luthfi Zuhayr  | ERD, skema SQL, data awal, uji persistensi                         |
 | Ammar Mustaqim          |  Dockerfile, Compose, network, volume, README, observasi container |
 | Robertus Evan Rayapalma | Laporan PDF, uji fitur (CRUD, validasi), kumpulkan bukti demo      |
