@@ -2,9 +2,10 @@ services:
   web:
     build: .
     ports:
-      - "8080:80"
+      - "8080:3000"
     environment:
       DB_HOST: db
+      DB_PORT: 3306
       DB_NAME: ${DB_NAME}
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}

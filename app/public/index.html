@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Beranda - Sistem Perpustakaan</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-isi">
+        <a class="brand" href="index.html">&#128218; Sistem Perpustakaan</a>
+        <nav aria-label="Menu utama">
+            <a href="index.html" class="aktif">Beranda</a>
+            <a href="anggota.html">Anggota</a>
+            <a href="buku.html">Buku</a>
+            <a href="peminjaman.html">Peminjaman</a>
+            <a href="status.html">Komponen</a>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    <h1>Beranda</h1>
+    <div id="pesan"></div>
+    <div class="grid-ringkasan" id="ringkasan"></div>
+
+    <div class="kartu">
+        <h2>Mulai dari mana?</h2>
+        <p>Kelola data perpustakaan lewat menu di atas, atau catat peminjaman baru.</p>
+        <a class="btn btn-primer" href="peminjaman.html#form-pinjam">Catat peminjaman</a>
+    </div>
+</main>
+<footer class="footer">
+    <div class="container">Sistem Perpustakaan &middot; Tugas Docker &amp; Basis Data</div>
+</footer>
+<script src="js/app.js"></script>
+<script>
+(async () => {
+    try {
+        const r = await api('/ringkasan');
+        const item = [[r.anggota, 'Anggota terdaftar'], [r.buku, 'Koleksi buku'], [r.tersedia, 'Buku tersedia'],
+                      [r.aktif, 'Transaksi aktif'], [r.terlambat, 'Lewat jatuh tempo']];
+        document.getElementById('ringkasan').innerHTML = item.map(([a, l]) =>
+            '<div class="ringkasan"><div class="angka">' + a + '</div><div class="label">' + l + '</div></div>').join('');
+    } catch (e) { tampilGalat(e); }
+})();
+</script>
+</body>
+</html>

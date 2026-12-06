@@ -1,4 +1,7 @@
-FROM php:8.3-apache
-RUN docker-php-ext-install mysqli pdo pdo_mysql
-COPY app/ /var/www/html/
-EXPOSE 80
+FROM node:20-alpine
+WORKDIR /app
+COPY app/package*.json ./
+RUN npm install --omit=dev
+COPY app/ .
+EXPOSE 3000
+CMD ["node", "server.js"]
