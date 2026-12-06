@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Peminjaman Buku - Sistem Perpustakaan</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-isi">
+        <a class="brand" href="index.html">&#128218; Sistem Perpustakaan</a>
+        <nav aria-label="Menu utama">
+            <a href="index.html">Beranda</a>
+            <a href="anggota.html">Anggota</a>
+            <a href="buku.html">Buku</a>
+            <a href="peminjaman.html" class="aktif">Peminjaman</a>
+            <a href="status.html">Komponen</a>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    <h1>Peminjaman Buku</h1>
+    <div id="pesan"></div>
+
+    <div class="kartu" id="form-pinjam"></div>
+
+    <div class="kartu">
+        <div class="bar-judul"><h2 id="judul-daftar">Riwayat peminjaman</h2></div>
+        <div id="daftar"></div>
+    </div>
+</main>
+<footer class="footer">
+    <div class="container">Sistem Perpustakaan &middot; Tugas Docker &amp; Basis Data</div>
+</footer>
+<script src="js/app.js"></script>
+<script>
+async function muat() {
+    const [anggota, buku, trx] = await Promise.all([
+        api('/anggota'), api('/buku?status=tersedia'), api('/peminjaman')]);
+
+    // ----- form -----
+    const box = document.getElementById('form-pinjam');
+    if (!anggota.length) {
+        box.innerHTML = '<h2>Catat peminjaman baru</h2>' + kosongHtml('Belum ada anggota',
+            'Tambahkan anggota terlebih dahulu sebelum mencatat peminjaman.',
+            '<a class="btn btn-primer" href="anggota.html">Tambah anggota</a>');
+    } else {
+        box.innerHTML = '<h2>Catat peminjaman baru</h2><form id="form" novalidate>' +
+            '<div class="form-grid">' +
+            '<div class="field"><label for="id_anggota">Anggota <span class="wajib">*</span></label>' +
+            '<select id="id_anggota" required><option value="">-- pilih anggota --</option>' +
+            anggota.map((a) => '<option value="' + a.id + '">' + esc(a.nomor_anggota) + ' - ' + esc(a.nama) + '</option>').join('') +
+            '</select></div>' +
+            '<div class="field"><label for="tanggal_pinjam">Tanggal pinjam <span class="wajib">*</span></label>' +
+            '<input id="tanggal_pinjam" type="date" value="' + hariIniISO() + '" required></div>' +
+            '<div class="field"><label for="tanggal_jatuh_tempo">Jatuh tempo <span class="wajib">*</span></label>' +
+            '<input id="tanggal_jatuh_tempo" type="date" value="' + hariIniISO(7) + '" required>' +
+            '<div class="bantuan">Tidak boleh lebih awal dari tanggal pinjam.</div></div></div>' +
+            '<div class="field" style="margin-top:1rem"><label>Buku yang dipinjam <span class="wajib">*</span></label>' +
+            '<div class="daftar-pilihan">' +
+            (buku.length ? buku.map((b) => '<label><input type="checkbox" name="buku" value="' + b.id + '"> <span>' + esc(b.judul) +
+                ' <small>&mdash; ' + esc(b.penulis) + '</small></span></label>').join('')
+                : '<em>Tidak ada buku yang tersedia.</em>') +
+            '</div><div class="bantuan">Hanya buku berstatus tersedia yang ditampilkan.</div></div>' +
+            '<div class="form-aksi"><button class="btn btn-primer" type="submit">Simpan peminjaman</button></div></form>';
+
+        document.getElementById('form').addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const body = {
+                anggota_id: document.getElementById('id_anggota').value,
+                tanggal_pinjam: document.getElementById('tanggal_pinjam').value,
+                tanggal_jatuh_tempo: document.getElementById('tanggal_jatuh_tempo').value,
+                buku_ids: [...document.querySelectorAll('input[name=buku]:checked')].map((c) => c.value),
+            };
+            try {
+                const r = await api('/peminjaman', { method: 'POST', body });
+                await muat();
+                tampilPesan('sukses', r.pesan);
+            } catch (e) {
+                tampilGalat(e);
+                if (!e.errors) muat().catch(() => {}); // data mungkin berubah (buku sudah dipinjam)
+            }
+        });
+    }
+
+    // ----- riwayat -----
+    document.getElementById('judul-daftar').textContent = 'Riwayat peminjaman (' + trx.length + ')';
+    const el = document.getElementById('daftar');
+    if (!trx.length) {
+        el.innerHTML = kosongHtml('Belum ada transaksi peminjaman', 'Transaksi akan muncul di sini setelah peminjaman pertama dicatat.');
+        return;
+    }
+    el.innerHTML = '<div class="tabel-bungkus"><table><thead><tr><th>#</th><th>Anggota</th><th>Buku</th><th>Pinjam</th><th>Jatuh tempo</th><th>Kembali</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' +
+        trx.map((t) => '<tr><td>' + t.id + '</td>' +
+            '<td>' + esc(t.nama_anggota) + '<br><small>' + esc(t.nomor_anggota) + '</small></td>' +
+            '<td>' + t.buku.map((b) => '<div>' + esc(b) + '</div>').join('') + '</td>' +
+            '<td>' + fmtTgl(t.tanggal_pinjam) + '</td><td>' + fmtTgl(t.tanggal_jatuh_tempo) + '</td><td>' + fmtTgl(t.tanggal_kembali) + '</td>' +
+            '<td>' + badgeTransaksi(t) + '</td>' +
+            '<td class="aksi">' + (t.status === 'dipinjam'
+                ? '<a class="btn btn-kecil btn-primer" href="pengembalian.html?id=' + t.id + '">Kembalikan</a>' : '-') + '</td></tr>').join('') +
+        '</tbody></table></div>';
+}
+
+(async () => {
+    tampilFlash();
+    try { await muat(); } catch (e) { tampilGalat(e); }
+})();
+</script>
+</body>
+</html>

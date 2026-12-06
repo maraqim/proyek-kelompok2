@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Komponen Tampilan - Sistem Perpustakaan</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-isi">
+        <a class="brand" href="index.html">&#128218; Sistem Perpustakaan</a>
+        <nav aria-label="Menu utama">
+            <a href="index.html">Beranda</a>
+            <a href="anggota.html">Anggota</a>
+            <a href="buku.html">Buku</a>
+            <a href="peminjaman.html">Peminjaman</a>
+            <a href="status.html" class="aktif">Komponen</a>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    <h1>Pesan &amp; Tampilan Data Kosong</h1>
+
+    <div class="kartu">
+        <h2>Pesan sukses</h2>
+        <div class="alert alert-sukses" role="status">Anggota baru berhasil ditambahkan.</div>
+        <div class="alert alert-sukses" role="status">Data buku berhasil diperbarui.</div>
+        <div class="alert alert-sukses" role="status">Peminjaman berhasil dicatat (2 buku).</div>
+        <div class="alert alert-sukses" role="status">Pengembalian buku berhasil dicatat.</div>
+    </div>
+
+    <div class="kartu">
+        <h2>Pesan gagal</h2>
+        <div class="alert alert-gagal" role="status">Anggota tidak dapat dihapus karena masih memiliki riwayat peminjaman.</div>
+        <div class="alert alert-gagal" role="status">Buku tidak dapat dihapus karena tercatat dalam riwayat peminjaman.</div>
+        <div class="alert alert-gagal" role="status">Buku "Docker untuk Pemula" sedang dipinjam.</div>
+    </div>
+
+    <div class="kartu">
+        <h2>Pesan validasi form</h2>
+        <div class="alert alert-gagal" role="alert">
+            <strong>Data belum bisa disimpan:</strong>
+            <ul>
+                <li>Nomor anggota wajib diisi.</li>
+                <li>Kontak hanya boleh berisi angka, spasi, + atau - (6-30 karakter).</li>
+                <li>Nomor anggota sudah dipakai anggota lain.</li>
+            </ul>
+        </div>
+        <div class="alert alert-gagal" role="alert">
+            <strong>Data belum bisa disimpan:</strong>
+            <ul>
+                <li>Pilih minimal satu buku.</li>
+                <li>Tanggal jatuh tempo tidak boleh lebih awal dari tanggal pinjam.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="kartu">
+        <h2>Tampilan data kosong: anggota</h2>
+        <div class="kosong">
+            <div class="kosong-ikon" aria-hidden="true">&#128214;</div>
+            <h3>Belum ada anggota</h3>
+            <p>Isi form di atas untuk menambahkan anggota pertama.</p>
+        </div>
+    </div>
+
+    <div class="kartu">
+        <h2>Tampilan data kosong: buku</h2>
+        <div class="kosong">
+            <div class="kosong-ikon" aria-hidden="true">&#128214;</div>
+            <h3>Belum ada buku</h3>
+            <p>Isi form di atas untuk menambahkan buku pertama.</p>
+        </div>
+    </div>
+
+    <div class="kartu">
+        <h2>Tampilan data kosong: peminjaman</h2>
+        <div class="kosong">
+            <div class="kosong-ikon" aria-hidden="true">&#128214;</div>
+            <h3>Belum ada transaksi peminjaman</h3>
+            <p>Transaksi akan muncul di sini setelah peminjaman pertama dicatat.</p>
+        </div>
+    </div>
+
+    <div class="kartu">
+        <h2>Tampilan data kosong: form peminjaman tanpa anggota</h2>
+        <div class="kosong">
+            <div class="kosong-ikon" aria-hidden="true">&#128214;</div>
+            <h3>Belum ada anggota</h3>
+            <p>Tambahkan anggota terlebih dahulu sebelum mencatat peminjaman.</p>
+            <a class="btn btn-primer" href="anggota.html">Tambah anggota</a>
+        </div>
+    </div>
+
+    <div class="kartu">
+        <h2>Label status</h2>
+        <span class="badge badge-hijau">Tersedia</span>
+        <span class="badge badge-kuning">Dipinjam</span>
+        <span class="badge badge-merah">Terlambat</span>
+        <span class="badge badge-hijau">Dikembalikan</span>
+    </div>
+</main>
+<footer class="footer">
+    <div class="container">Sistem Perpustakaan &middot; Tugas Docker &amp; Basis Data</div>
+</footer>
+</body>
+</html>

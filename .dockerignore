@@ -1,0 +1,7 @@
+.git
+.env
+docs
+README.md
+app/node_modules
+app/Dockerfile
+app/docker-compose.yml
