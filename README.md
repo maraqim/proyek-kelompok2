@@ -2,130 +2,92 @@
 
 **Kelompok 2** | Proyek Akhir Sistem Operasi, D3 Sistem Informasi
 
-## Anggota
-
-|            Nama         |     NIM    |         Peran         |
-|-------------------------|------------|-----------------------|
-| Hafiz Abimanyu          | 2510501082 | Pengembang Tampilan   |
-| Djulian Grosso Nurhalan | 2510501083 | Pengembang Backend    |
-| Muhammad Luthfi Zuhayr  | 2510501073 | Perancang Data        |
-| Ammar Mustaqim          | 2510501076 | Engineer Docker       |
-| Robertus Evan Rayapalma | 2510501077 | Dokumentasi & Penguji |
 ## Ringkasan
 
-Aplikasi web untuk petugas perpustakaan agar bisa mencatat buku, anggota, dan
-peminjaman, sehingga status buku (tersedia/dipinjam) selalu jelas.
+Aplikasi web petugas perpustakaan untuk mengelola data anggota, koleksi buku, transaksi peminjaman, dan pengembalian. Frontend menggunakan HTML/CSS/JavaScript, backend menggunakan Node.js + Express, dan penyimpanan menggunakan MariaDB.
 
-**Fitur:**
-- CRUD buku dan anggota
-- Buat peminjaman (satu transaksi bisa memuat beberapa buku)
-- Proses pengembalian dan perubahan status buku
-- Cegah peminjaman ganda (buku yang sedang dipinjam tidak bisa dipinjam lagi)
-- Riwayat peminjaman
-- [tambahkan fitur lain, misalnya pencarian atau indikator keterlambatan]
+## Fitur
+
+- CRUD anggota dan buku, termasuk validasi data dan pencarian buku.
+- Peminjaman satu atau beberapa buku dalam satu transaksi.
+- Penguncian transaksi database saat peminjaman agar buku tidak dapat dipinjam ganda.
+- Pengembalian dengan pilihan kondisi baik, rusak, atau hilang.
+- Riwayat peminjaman dan indikator keterlambatan.
+- Dashboard ringkasan data.
 
 ## Arsitektur
 
-```
-Browser  --(localhost:8080)-->  [ web: PHP + Apache ]  --(jaringan appnet, host "db")-->  [ db: MariaDB ]
-                                                                                              |
-                                                                                    volume dbdata (/var/lib/mysql)
-```
-
-|      Komponen      |                             Keterangan                                 |
-|--------------------|------------------------------------------------------------------------|
-| Service `web`      | PHP 8.3 + Apache, dibangun dari `Dockerfile`                           |
-| Service `db`       |  MariaDB 11 (image resmi)                                              |
-| Network `appnet`   | Jaringan internal, web memanggil database lewat nama service `db`      |
-| Volume `dbdata`    | Named volume, menyimpan data database secara permanen                  |
-| Port               | Web: `8080` (host) -> `80` (container). Database tidak dipublikasikan. |
+Browser `localhost:8080` → Node.js + Express (`web`) → MariaDB (`db`) melalui jaringan Docker internal `appnet`. Data MariaDB disimpan pada named volume `dbdata`.
 
 ## Persyaratan
 
-- Docker (diuji dengan versi 29.9.2)
-- Docker Compose (diuji dengan versi v5.6.1)
-- Git
+- Docker Desktop atau Docker Engine + Docker Compose.
 
-## Cara Menjalankan
+## Menjalankan aplikasi
+
+1. Ekstrak repository.
+2. Salin `.env.example` menjadi `.env`.
+3. Ganti password pada `.env` untuk penggunaan selain pengujian lokal.
+4. Jalankan:
 
 ```bash
-git clone https://github.com/maraqim/proyek-kelompok2.git
-cd proyek-kelompok2
-cp .env.example .env
 docker compose up --build -d
 ```
 
-Buka **http://localhost:8080** di browser.
+5. Buka `http://localhost:8080`.
+6. Cek koneksi backend dan database melalui `http://localhost:8080/api/health`.
 
-Skema dan data awal dimuat **otomatis** dari `database/01-init.sql` saat
-volume masih kosong (pertama kali dijalankan).
+Skema dan data contoh dimuat otomatis saat MariaDB membuat volume baru pertama kali.
 
-## Variabel `.env`
+## Pengembangan tanpa Docker
 
-|     Variabel       |                Fungsi            |
-|--------------------|----------------------------------|
-| `DB_NAME`          | Nama database (`perpustakaan`)   |
-| `DB_USER`          | Username database untuk aplikasi |
-| `DB_PASSWORD`      | Password untuk `DB_USER`         |
-| `DB_ROOT_PASSWORD` | Password root MariaDB            |
+Jalankan MariaDB terlebih dahulu, buat database dan impor `database/01-init.sql`, lalu:
 
-Salin dari `.env.example` ke `.env` lalu isi nilai lokal. File `.env` tidak
-diunggah ke repositori.
-
-## Perintah Operasional
-
-|          Perintah        |                     Fungsi                      |
-|--------------------------|-------------------------------------------------|
-| `docker compose ps`      | Melihat status container                        |
-| `docker compose logs -f` | Melihat log real-time                           |
-| `docker compose logs db` | Log database saja                               |
-| `docker stats`           | Melihat pemakaian CPU/RAM                       |
-| `docker compose down`    | Menghentikan dan menghapus container (data aman)|
-| `docker compose up -d`   | Menjalankan ulang                               |
-
-> **Peringatan:** `docker compose down -v` menghapus volume beserta datanya.
-> Jangan dipakai saat menguji persistensi.
-
-## Uji Persistensi Data
-
-1. Jalankan: `docker compose up --build -d`
-2. Tambah data lewat web (misalnya anggota baru).
-3. Hentikan dan hapus container: `docker compose down` (tanpa `-v`)
-4. Jalankan ulang: `docker compose up -d`
-5. Buka web lagi. Data yang ditambahkan tadi masih ada.
-
-Bukti: lihat folder `docs/bukti-demo/`.
-
-## Struktur Folder
-
-```
-app/          # kode aplikasi PHP
-database/     # skema dan data awal (01-init.sql)
-docs/         # ERD, laporan, bukti demo
-Dockerfile
-compose.yaml
-.env.example
+```bash
+cd app
+npm install
 ```
 
-## Desain Database
+Atur `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, kemudian jalankan `npm start`. Buka `http://localhost:3000`.
 
-Tabel: `anggota`, `buku`, `peminjaman`, `detail_peminjaman`.
-Relasi: satu anggota punya banyak peminjaman, satu peminjaman punya banyak
-detail, satu buku bisa muncul di banyak detail (pada waktu berbeda).
-ERD lengkap ada di `docs/ERD.png`.
+## API utama
 
-## Batasan yang Diketahui
+| Method | Endpoint | Kegunaan |
+|---|---|---|
+| GET | `/api/ringkasan` | Ringkasan dashboard |
+| GET/POST | `/api/anggota` | Daftar dan tambah anggota |
+| GET/PUT/DELETE | `/api/anggota/:id` | Detail, ubah, dan hapus anggota |
+| GET/POST | `/api/buku` | Daftar/pencarian dan tambah buku |
+| GET/PUT/DELETE | `/api/buku/:id` | Detail, ubah, dan hapus buku |
+| GET/POST | `/api/peminjaman` | Riwayat dan transaksi peminjaman |
+| GET | `/api/peminjaman/:id` | Detail transaksi |
+| PUT | `/api/peminjaman/:id/kembali` | Proses pengembalian |
+| GET | `/api/health` | Pemeriksaan server dan database |
 
-- [contoh: belum ada fitur login]
-- [contoh: data seed hanya untuk uji coba]
-- [isi sesuai kondisi akhir proyek]
-Hafiz Abimanyu 
-## Pembagian Kontribusi
+## Perintah Docker
 
-|        Anggota          |                          Kontribusi                                |
-|-------------------------|--------------------------------------------------------------------|
-| Djulian Grosso Nurhalan | Logika CRUD, validasi, proses pinjam/kembali                       |
-| Hafiz Abimanyu          | Halaman, form, pesan sukses/gagal, tampilan data kosong            | 
-| Muhammad Luthfi Zuhayr  | ERD, skema SQL, data awal, uji persistensi                         |
-| Ammar Mustaqim          |  Dockerfile, Compose, network, volume, README, observasi container |
-| Robertus Evan Rayapalma | Laporan PDF, uji fitur (CRUD, validasi), kumpulkan bukti demo      |
+```bash
+docker compose ps
+docker compose logs -f web
+docker compose logs -f db
+docker compose down
+```
+
+`docker compose down` tidak menghapus data volume. Hindari `docker compose down -v` kecuali memang ingin menghapus seluruh data database.
+
+## Catatan
+
+- Belum tersedia fitur login/otorisasi petugas.
+- Data awal pada `database/01-init.sql` hanya untuk demonstrasi.
+- File `.env` tidak boleh diunggah ke repository publik.
+- SQL inisialisasi hanya dijalankan otomatis ketika volume database masih kosong. Jika skema berubah pada volume lama, lakukan migrasi SQL manual; jangan menghapus volume jika data perlu dipertahankan.
+
+## Anggota dan kontribusi
+
+| Nama | NIM | Peran |
+|---|---|---|
+| Hafiz Abimanyu | 2510501082 | Pengembang Tampilan |
+| Djulian Grosso Nurhalan | 2510501083 | Pengembang Backend |
+| Muhammad Luthfi Zuhayr | 2510501073 | Perancang Data |
+| Ammar Mustaqim | 2510501076 | Engineer Docker |
+| Robertus Evan Rayapalma | 2510501077 | Dokumentasi & Penguji |
