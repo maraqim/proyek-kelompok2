@@ -1,0 +1,55 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: perpustakaan_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass123}
+      MYSQL_DATABASE: ${DB_NAME:-perpustakaan}
+      MYSQL_USER: ${DB_USER:-perpus}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-perpus123}
+      TZ: ${APP_TZ:-Asia/Jakarta}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - perpus_net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  app:
+    build: .
+    image: perpustakaan-app:1.0
+    container_name: perpustakaan_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-perpustakaan}
+      DB_USER: ${DB_USER:-perpus}
+      DB_PASSWORD: ${DB_PASSWORD:-perpus123}
+      APP_TZ: ${APP_TZ:-Asia/Jakarta}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    networks:
+      - perpus_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  perpus_net:
+    driver: bridge
+
+volumes:
+  db_data:
